@@ -106,4 +106,13 @@ def update_student_partial(id : int, student : Student):
     cursor.close()
     raise HTTPException(status_code=200, detail='Record Updated Successfully!')
     #delete student record
-    
+@app.delete('/students/{id}')
+def delete_student_record(id : int):
+    cursor = conn.cursor()
+    cursor.execute('DELETE FROM students WHERE id = %s', (id,))
+    if(cursor.rowcount == 0):
+        cursor.close()
+        raise HTTPException(status_code=404, detail='Invalid ID!')
+    conn.commit()
+    cursor.close()
+    raise HTTPException(status_code=200, detail='Record Deleted Successfully!')   
