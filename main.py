@@ -74,19 +74,18 @@ def create_student(student: Student):
         raise HTTPException(status_code=400, detail="ID already exists or invalid data provided")
 
 #update student record
-@app.put("/students/{id}")
-def update_student(id: int, student: Student):
+@app.put('/students/{id}')
+def update_student_record(id : int, student : Student):
     try:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "UPDATE students SET name = %s, course = %s WHERE id = %s",
-                (student.name, student.course, id),
-            )
-            if cursor.rowcount == 0:
-                conn.rollback()
-                raise HTTPException(status_code=404, detail="Student not found")
-            conn.commit()
-        return {"id": id, "name": student.name, "course": student.course}
+        cursor = conn.cursor()
+        cursor.execute('UPDATE students SET id = %s, name = %s, course = %s WHERE id = %s', (student.id, student.name, student.course, id))
+        if(cursor.rowcount == 0):
+            cursor.close()
+            raise HTTPException(status_code=404, detail='Invalid ID!')
+        connection.commit()
+        cursor.close()
+        raise HTTPException(status_code=200, detail='Record Updated Successfully!')
     except psycopg2.IntegrityError:
-        conn.rollback()
-        raise HTTPException(status_code=400, detail="new ID already exists or invalid data provided")
+        connection.rollback()
+        cursor.close()
+        raise HTTPException(status_code=400, detail='New ID Already Exists!')
