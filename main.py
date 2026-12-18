@@ -13,9 +13,9 @@ conn = psycopg2.connect(
 
 
 class Student(BaseModel):
-    id: int | None = None
-    name: str
-    course: str
+    id: int = None
+    name: str = None
+    course: str = None
 
 
 @app.get("/students")
@@ -82,10 +82,28 @@ def update_student_record(id : int, student : Student):
         if(cursor.rowcount == 0):
             cursor.close()
             raise HTTPException(status_code=404, detail='Invalid ID!')
-        connection.commit()
+        conn.commit()
         cursor.close()
         raise HTTPException(status_code=200, detail='Record Updated Successfully!')
     except psycopg2.IntegrityError:
-        connection.rollback()
+        conn.rollback()
         cursor.close()
         raise HTTPException(status_code=400, detail='New ID Already Exists!')
+#    student record
+@app.patch('/students/{id}')
+def update_student_partial(id : int, student : Student):
+    cursor = conn.cursor()
+    if student.id is not None:
+        cursor.execute('UPDATE students SET id = %s WHERE id = %s', (student.id, id))
+    if student.name is not None:
+        cursor.execute('UPDATE students SET name = %s WHERE id = %s', (student.name, id))
+    if student.course is not None:
+        cursor.execute('UPDATE students SET course = %s WHERE id = %s', (student.course, id))
+    if cursor.rowcount == 0:
+        cursor.close()
+        raise HTTPException(status_code=404, detail='Invalid ID!')
+    conn.commit()
+    cursor.close()
+    raise HTTPException(status_code=200, detail='Record Updated Successfully!')
+    #delete student record
+    
