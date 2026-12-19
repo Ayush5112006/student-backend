@@ -22,10 +22,21 @@ def load_env_file():
 load_env_file()
 
 app = FastAPI()
+cors_origins = os.getenv("CORS_ORIGINS", "*")
+allowed_origins = [
+    origin.strip()
+    for origin in (cors_origins or "").split(",")
+    if origin.strip()
+]
+allowed_origins.extend([
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
+    allow_origins=list(dict.fromkeys(allowed_origins)),
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
